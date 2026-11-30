@@ -12,7 +12,9 @@ sovereign_vllm: false                 # also serve an in-cluster model and regis
 sovereign_vllm_model: ""              # model id when sovereign_vllm is true (GPU node required)
 
 # agent-office operator (values from the reference cluster)
-agent_office_catalog_image: ""        # the chart pins it: quay.io/dpeterso/agent-office-operator-catalog:<tag>
+# Pinned here so an order needs no extra variable for it. Empty skips the operator and every
+# part of the platform that depends on it.
+agent_office_catalog_image: quay.io/dpeterso/agent-office-operator-catalog:v1.7.84
 agent_office_channel: alpha
 
 # Brain stage (model_desk): the facilitator's Claude lane. The Vertex credential Secret
@@ -112,7 +114,11 @@ maas_external_provider_model: ""
 rhdh_release: rhdh
 rhdh_chart_version: "1.9.2"
 rhdh_super_user: admin                # the base's admin user, present in the Keycloak realm
-rhdh_custom_plugins: false            # the workshop's own plugins at quay.io/dpeterso; true once those repos are public
+# The workshop's own plugins at quay.io/dpeterso (public). The OpenClaw Agent template draws its only
+# form field (AgentGenesis) with one of them, so Module 1 needs this on.
+rhdh_custom_plugins: true
+# Frontend plugins Developer Hub must serve before the verify stage lets an order pass.
+rhdh_required_frontend_plugins: [agent-office-backstage-plugin-agentworkstation-binders]
 rhdh_operator_catalog: false          # register the operator's Backstage catalog once the operator is installed
 keycloak_realm: "{{ keycloak_realm_fallback }}"
 
