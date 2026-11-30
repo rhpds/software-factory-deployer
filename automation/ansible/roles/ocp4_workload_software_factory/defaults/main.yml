@@ -12,7 +12,9 @@ sovereign_vllm: false                 # also serve an in-cluster model and regis
 sovereign_vllm_model: ""              # model id when sovereign_vllm is true (GPU node required)
 
 # agent-office operator (values from the reference cluster)
-agent_office_catalog_image: ""        # the chart pins it: quay.io/dpeterso/agent-office-operator-catalog:<tag>
+# Pinned here so an order needs no extra variable for it. Empty skips the operator and every
+# part of the platform that depends on it.
+agent_office_catalog_image: quay.io/dpeterso/agent-office-operator-catalog:v1.7.84
 agent_office_channel: alpha
 
 # Brain stage (model_desk): the facilitator's Claude lane. The Vertex credential Secret
