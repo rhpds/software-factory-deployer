@@ -21,6 +21,39 @@
   until: r_verify.status in item.codes
   when: "(item.name != 'Mattermost' or 'mattermost' in _stages) and (item.name != 'Developer Hub' or 'rhdh' in _stages) and (item.name != 'Gitea' or 'gitea' in _stages) and (item.name != 'Registry' or 'quay' in _stages)"
 
+# A template page whose field plugin is missing still loads: it shows the field's title and no
+# input. Readiness cannot see that, so ask Developer Hub which frontend plugins it serves.
+- name: verify | frontend plugins Developer Hub serves
+  ansible.builtin.uri:
+    url: "https://{{ rhdh_host }}/api/scalprum/plugins"
+    validate_certs: false
+    return_content: true
+  register: r_verify_plugins
+  retries: 6
+  delay: 10
+  until: r_verify_plugins.status == 200
+  when: "'rhdh' in _stages"
+
+- name: verify | the OpenClaw Agent form has its field plugin
+  ansible.builtin.assert:
+    that: _missing | length == 0
+    fail_msg: >-
+      Developer Hub does not serve {{ _missing | join(', ') }}. The OpenClaw Agent template draws its only
+      form field (AgentGenesis) with that plugin, so Module 1 would show the word Agent and no input.
+      Keep rhdh_custom_plugins true and read the install-dynamic-plugins container of the Developer Hub pod.
+    success_msg: "Developer Hub serves {{ rhdh_required_frontend_plugins | join(', ') }}"
+  vars:
+    _missing: "{{ rhdh_required_frontend_plugins | difference((r_verify_plugins.json | default({})).keys() | list) }}"
+  when: "'rhdh' in _stages"
+
+- name: verify | the plugin's files answer
+  ansible.builtin.uri:
+    url: "{{ r_verify_plugins.json[item].manifestLocation }}"
+    validate_certs: false
+    status_code: [200]
+  loop: "{{ rhdh_required_frontend_plugins }}"
+  when: "'rhdh' in _stages"
+
 - name: verify | MCP registration
   kubernetes.core.k8s_info:
     api_version: mcp.kuadrant.io/v1alpha1

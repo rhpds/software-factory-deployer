@@ -112,7 +112,11 @@ maas_external_provider_model: ""
 rhdh_release: rhdh
 rhdh_chart_version: "1.9.2"
 rhdh_super_user: admin                # the base's admin user, present in the Keycloak realm
-rhdh_custom_plugins: false            # the workshop's own plugins at quay.io/dpeterso; true once those repos are public
+# The workshop's own plugins at quay.io/dpeterso (public). The OpenClaw Agent template draws its only
+# form field (AgentGenesis) with one of them, so Module 1 needs this on.
+rhdh_custom_plugins: true
+# Frontend plugins Developer Hub must serve before the verify stage lets an order pass.
+rhdh_required_frontend_plugins: [agent-office-backstage-plugin-agentworkstation-binders]
 rhdh_operator_catalog: false          # register the operator's Backstage catalog once the operator is installed
 keycloak_realm: "{{ keycloak_realm_fallback }}"
 
